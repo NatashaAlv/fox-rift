@@ -1,11 +1,31 @@
+@font-face {
+  font-family: "Pixelta";
+  src: url("fonts/Pixelta.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Perfect DOS VGA 437";
+  src: url("fonts/Perfect%20DOS%20VGA%20437.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 html, body {
   /* Remove the browser's default page spacing. */
   margin: 0;
   width: 100%;
   min-height: 100%;
-  font-family: Arial, sans-serif;
+  font-family: "Pixelta", sans-serif;
   color: #f3f3f3;
   background: #0c1220;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Perfect DOS VGA 437", monospace;
 }
 
 * {
@@ -106,7 +126,7 @@ body.landing-page .scene-objects {
 body.landing-page .fox-wrap,
 body.landing-page .door-link {
   position: absolute;
-  bottom: 145px;
+  bottom: 133px;
 }
 
 body.landing-page .fox-wrap {
