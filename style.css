@@ -91,9 +91,10 @@ body.landing-page .hero-copy h1 {
   letter-spacing: 0.12em;
   color: #f8f8f8;
   text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
 }
 
-body.landing-page .landing-scene :is(h1, span) {
+body.landing-page .landing-scene span {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 1);
 }
 
