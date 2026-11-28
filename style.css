@@ -29,7 +29,7 @@ body.landing-page {
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background-image: url('img/stars.jpg');
+  background-image: url('img/stars.png');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -42,7 +42,7 @@ body.landing-page::after {
   right: 0;
   bottom: 0;
   height: 170px;
-  background-image: url('img/ground.jpg');
+  background-image: url('img/ground.png');
   background-repeat: repeat-x;
   background-position: bottom center;
   background-size: auto 100%;
@@ -189,7 +189,7 @@ body.home-page::after {
   right: 0;
   bottom: 0;
   height: 150px;
-  background-image: url('img/ground.jpg');
+  background-image: url('img/ground.png');
   background-repeat: repeat-x;
   background-position: var(--ground-offset, 0px) bottom;
   background-size: auto 100%;
@@ -308,7 +308,7 @@ body.home-page .home-fox {
 body.projects-page {
   min-height: 100vh;
   overflow: hidden;
-  background-image: url('img/stars.jpg');
+  background-image: url('img/stars.png');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
