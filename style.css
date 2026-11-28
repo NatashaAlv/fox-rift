@@ -143,6 +143,7 @@ body.landing-page .fox {
 
 body.landing-page .door-link {
   right: 12%;
+  bottom: 123px;
   z-index: 3;
 }
 
