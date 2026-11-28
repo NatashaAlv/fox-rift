@@ -106,7 +106,7 @@ body.landing-page .scene-objects {
 body.landing-page .fox-wrap,
 body.landing-page .door-link {
   position: absolute;
-  bottom: 170px;
+  bottom: 145px;
 }
 
 body.landing-page .fox-wrap {
@@ -116,7 +116,7 @@ body.landing-page .fox-wrap {
 }
 
 body.landing-page .fox {
-  width: clamp(120px, 13vw, 180px);
+  width: clamp(175px, calc(13vw + 55px), 235px);
   height: auto;
   display: block;
 }
