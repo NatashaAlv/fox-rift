@@ -93,6 +93,10 @@ body.landing-page .hero-copy h1 {
   text-transform: uppercase;
 }
 
+body.landing-page .landing-scene :is(h1, span) {
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 1);
+}
+
 body.landing-page .floating-words {
   display: flex;
   flex-wrap: wrap;
