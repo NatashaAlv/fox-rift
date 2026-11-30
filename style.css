@@ -218,13 +218,13 @@ body.home-page {
   overflow: hidden;
   --foreground-mask:
     radial-gradient(
-      ellipse 180px 170px at var(--bush-fox-x, 12vw) var(--bush-fox-y, calc(100% - 220px)),
+      ellipse var(--bush-fox-radius-x, 180px) var(--bush-fox-radius-y, 170px) at var(--bush-fox-x, 12vw) var(--bush-fox-y, calc(100% - 220px)),
       rgba(0, 0, 0, 0) 0%,
       rgba(0, 0, 0, 0) 60%,
       #000 100%
     ),
     radial-gradient(
-      ellipse var(--bush-door-radius, 250px) var(--bush-door-radius, 250px) at var(--bush-door-x, 50%) var(--bush-door-y, calc(100% - 280px)),
+      ellipse var(--bush-door-mask-radius, var(--bush-door-radius, 250px)) var(--bush-door-mask-radius, var(--bush-door-radius, 250px)) at var(--bush-door-x, 50%) var(--bush-door-y, calc(100% - 280px)),
       rgba(0, 0, 0, var(--bush-door-opacity, 0.18)) 0%,
       rgba(0, 0, 0, var(--bush-door-opacity, 0.18)) 60%,
       #000 100%
@@ -853,8 +853,9 @@ body.contact-page .contact-form button {
 }
 
 @media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
-  body.landing-page::after {
-    height: 28vh;
+  body.landing-page::after,
+  body.home-page::after {
+    height: 22vh;
   }
 
   body.landing-page .landing-scene {
@@ -921,6 +922,16 @@ body.contact-page .contact-form button {
     align-items: center;
     gap: 0.5rem;
     padding: 0.4rem 1rem 0;
+  }
+
+  body.home-page::before {
+    background-size: auto 66vh;
+  }
+
+  body.home-page {
+    --bush-fox-radius-x: 100px;
+    --bush-fox-radius-y: 95px;
+    --bush-door-mask-radius: 130px;
   }
 
   body.home-page .brand,
