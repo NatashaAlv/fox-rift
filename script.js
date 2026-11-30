@@ -31,18 +31,60 @@ document.addEventListener("DOMContentLoaded", () => {
   const doorCards = Array.from(homePage.querySelectorAll(".door-card"));
   const previousButton = homePage.querySelector(".home-side-button-left");
   const nextButton = homePage.querySelector(".home-side-button-right");
+  const getPanelScrollLeft = (panel) =>
+    panel.offsetLeft + panel.offsetWidth / 2 - scrollStage.clientWidth / 2;
+  const requestedDoor = new URLSearchParams(window.location.search).get("door");
+  const requestedPanelIndex = panels.findIndex(
+    (panel) =>
+      panel.querySelector(".door-card").getAttribute("href") ===
+      `${requestedDoor}.html`
+  );
   const foxFrameDuration = 400;
   const doorWalkSteps = 3;
-  let currentPanelIndex = 0;
+  let currentPanelIndex = Math.max(requestedPanelIndex, 0);
+  scrollStage.scrollLeft = getPanelScrollLeft(panels[currentPanelIndex]);
+  homePage.style.setProperty(
+    "--ground-offset",
+    `${-scrollStage.scrollLeft}px`
+  );
   let previousScrollLeft = scrollStage.scrollLeft;
   let isWalkingToDoor = false;
   let animationTimer;
   let stopTimer;
   let frame = 1;
 
+  const updateBushFocus = () => {
+    const foxRect = homeFox.getBoundingClientRect();
+    const activeDoor = panels[currentPanelIndex].querySelector(".door-card");
+    const doorRect = activeDoor.getBoundingClientRect();
+    const isAboutDoor = activeDoor.getAttribute("href") === "about.html";
+    const doorRadius = isAboutDoor ? "350px" : "250px";
+    const doorOpacity = isAboutDoor ? "0" : "0.18";
+
+    homePage.style.setProperty(
+      "--bush-fox-x",
+      `${foxRect.left + foxRect.width / 2}px`
+    );
+    homePage.style.setProperty(
+      "--bush-fox-y",
+      `${foxRect.top + foxRect.height / 2}px`
+    );
+    homePage.style.setProperty(
+      "--bush-door-x",
+      `${doorRect.left + doorRect.width / 2}px`
+    );
+    homePage.style.setProperty(
+      "--bush-door-y",
+      `${doorRect.top + doorRect.height / 2}px`
+    );
+    homePage.style.setProperty("--bush-door-radius", doorRadius);
+    homePage.style.setProperty("--bush-door-opacity", doorOpacity);
+  };
+
   const updateNavigation = () => {
     previousButton.disabled = currentPanelIndex === 0;
     nextButton.disabled = currentPanelIndex === panels.length - 1;
+    updateBushFocus();
   };
 
   const navigatePanel = (direction) => {
@@ -51,10 +93,11 @@ document.addEventListener("DOMContentLoaded", () => {
       Math.min(panels.length - 1, currentPanelIndex + direction)
     );
     const panel = panels[currentPanelIndex];
-    const targetLeft =
-      panel.offsetLeft + panel.offsetWidth / 2 - scrollStage.clientWidth / 2;
 
-    scrollStage.scrollTo({ left: targetLeft, behavior: "smooth" });
+    scrollStage.scrollTo({
+      left: getPanelScrollLeft(panel),
+      behavior: "smooth",
+    });
     updateNavigation();
   };
 
@@ -101,11 +144,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       requestAnimationFrame(() => {
         homeFoxWrap.style.transform = `translateX(${distanceToDoor}px)`;
+        updateBushFocus();
       });
 
       animationTimer = setInterval(() => {
         frame = frame === 1 ? 2 : 1;
         homeFox.src = `img/fox_w${frame}.png`;
+        updateBushFocus();
       }, foxFrameDuration);
 
       setTimeout(() => {
@@ -122,6 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
     homeFox.alt = "Fox sitting";
     homeFox.classList.remove("is-facing-left");
     frame = 1;
+    updateBushFocus();
   };
 
   // Change the ground's texture position to match horizontal scrolling.
@@ -137,6 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "--ground-offset",
       `${-currentScrollLeft}px`
     );
+    updateBushFocus();
     clearTimeout(stopTimer);
 
     // Start the walking animation the first time scrolling begins.
@@ -155,4 +202,6 @@ document.addEventListener("DOMContentLoaded", () => {
       animationTimer = undefined;
     }, 500);
   });
+
+  window.addEventListener("resize", updateBushFocus);
 });
