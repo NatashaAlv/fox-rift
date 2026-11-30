@@ -18,6 +18,65 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  const landingPage = document.querySelector("body.landing-page");
+  if (landingPage) {
+    const landingFoxWrap = landingPage.querySelector(".fox-wrap");
+    const landingFox = landingPage.querySelector(".fox");
+    const landingDoor = landingPage.querySelector(".door-link");
+    const foxFrameDuration = 400;
+    const doorWalkSteps = 3;
+    let isWalkingToDoor = false;
+    let animationTimer;
+    let frame = 1;
+
+    landingDoor.addEventListener("click", (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      if (isWalkingToDoor) {
+        return;
+      }
+
+      isWalkingToDoor = true;
+      const foxRect = landingFoxWrap.getBoundingClientRect();
+      const doorRect = landingDoor
+        .querySelector(".door")
+        .getBoundingClientRect();
+      const foxCenter = foxRect.left + foxRect.width / 2;
+      const doorCenter = doorRect.left + doorRect.width / 2;
+      const distanceToDoor = doorCenter - foxCenter;
+
+      landingFox.classList.toggle("is-facing-left", distanceToDoor < 0);
+      landingFox.src = "img/fox_w1.png";
+      landingFox.alt = "Fox walking";
+      landingFoxWrap.classList.add("is-walking-to-door");
+
+      requestAnimationFrame(() => {
+        landingFoxWrap.style.transform =
+          `translateX(calc(-50% + ${distanceToDoor}px))`;
+      });
+
+      animationTimer = setInterval(() => {
+        frame = frame === 1 ? 2 : 1;
+        landingFox.src = `img/fox_w${frame}.png`;
+      }, foxFrameDuration);
+
+      setTimeout(() => {
+        clearInterval(animationTimer);
+        window.location.assign(landingDoor.href);
+      }, foxFrameDuration * doorWalkSteps + 100);
+    });
+  }
+
   // The rest of this code only runs on the home page.
   const homePage = document.querySelector("body.home-page");
   if (!homePage) {
