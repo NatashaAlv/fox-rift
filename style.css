@@ -245,7 +245,7 @@ body.home-page .main-nav a {
   text-decoration: none;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  font-size: 0.75rem;
+  font-size: 1rem;
 }
 
 body.home-page .brand {
@@ -266,6 +266,44 @@ body.home-page .main-nav a.active {
   color: #fff4da;
 }
 
+body.home-page .home-side-button {
+  position: fixed;
+  top: 50%;
+  width: clamp(3.5rem, 6vw, 6rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 3;
+  cursor: pointer;
+}
+
+body.home-page .home-side-button img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+body.home-page .home-side-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+body.home-page .home-side-button:focus-visible {
+  outline: 2px solid #fff4da;
+  outline-offset: 4px;
+}
+
+body.home-page .home-side-button-left {
+  left: clamp(0.75rem, 2.5vw, 2rem);
+  transform: translateY(-50%);
+}
+
+body.home-page .home-side-button-right {
+  right: clamp(0.75rem, 2.5vw, 2rem);
+  transform: translateY(-50%) scaleX(-1);
+}
+
 body.home-page .scroll-stage {
   position: relative;
   z-index: 1;
@@ -275,9 +313,10 @@ body.home-page .scroll-stage {
   width: 100%;
   min-height: calc(100vh - 72px);
   padding: 3rem 20vw 100px;
-  overflow-x: auto;
+  overflow-x: hidden;
   overflow-y: hidden;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
 }
 
 body.home-page .panel {
@@ -329,10 +368,18 @@ body.home-page .home-fox-wrap {
   z-index: 2;
 }
 
+body.home-page .home-fox-wrap.is-walking-to-door {
+  transition: transform 1.2s steps(3, end);
+}
+
 body.home-page .home-fox {
   width: clamp(175px, calc(13vw + 55px), 235px);
   height: auto;
   display: block;
+}
+
+body.home-page .home-fox.is-facing-left {
+  transform: scaleX(-1);
 }
 
 /* ========================

@@ -25,24 +25,117 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const scrollStage = homePage.querySelector(".scroll-stage");
+  const homeFoxWrap = homePage.querySelector(".home-fox-wrap");
   const homeFox = homePage.querySelector(".home-fox");
+  const panels = Array.from(scrollStage.querySelectorAll(".panel"));
+  const doorCards = Array.from(homePage.querySelectorAll(".door-card"));
+  const previousButton = homePage.querySelector(".home-side-button-left");
+  const nextButton = homePage.querySelector(".home-side-button-right");
+  const foxFrameDuration = 400;
+  const doorWalkSteps = 3;
+  let currentPanelIndex = 0;
+  let previousScrollLeft = scrollStage.scrollLeft;
+  let isWalkingToDoor = false;
   let animationTimer;
   let stopTimer;
   let frame = 1;
+
+  const updateNavigation = () => {
+    previousButton.disabled = currentPanelIndex === 0;
+    nextButton.disabled = currentPanelIndex === panels.length - 1;
+  };
+
+  const navigatePanel = (direction) => {
+    currentPanelIndex = Math.max(
+      0,
+      Math.min(panels.length - 1, currentPanelIndex + direction)
+    );
+    const panel = panels[currentPanelIndex];
+    const targetLeft =
+      panel.offsetLeft + panel.offsetWidth / 2 - scrollStage.clientWidth / 2;
+
+    scrollStage.scrollTo({ left: targetLeft, behavior: "smooth" });
+    updateNavigation();
+  };
+
+  previousButton.addEventListener("click", () => navigatePanel(-1));
+  nextButton.addEventListener("click", () => navigatePanel(1));
+  updateNavigation();
+
+  doorCards.forEach((doorCard) => {
+    doorCard.addEventListener("click", (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      if (isWalkingToDoor) {
+        return;
+      }
+
+      isWalkingToDoor = true;
+      clearTimeout(stopTimer);
+      clearInterval(animationTimer);
+      animationTimer = undefined;
+
+      const foxRect = homeFoxWrap.getBoundingClientRect();
+      const doorRect = doorCard.getBoundingClientRect();
+      const foxCenter = foxRect.left + foxRect.width / 2;
+      const doorCenter = doorRect.left + doorRect.width / 2;
+      const distanceToDoor = doorCenter - foxCenter;
+
+      homeFox.classList.toggle("is-facing-left", distanceToDoor < 0);
+      homeFox.src = "img/fox_w1.png";
+      homeFox.alt = "Fox walking";
+      frame = 1;
+      previousButton.disabled = true;
+      nextButton.disabled = true;
+      homeFoxWrap.classList.add("is-walking-to-door");
+
+      requestAnimationFrame(() => {
+        homeFoxWrap.style.transform = `translateX(${distanceToDoor}px)`;
+      });
+
+      animationTimer = setInterval(() => {
+        frame = frame === 1 ? 2 : 1;
+        homeFox.src = `img/fox_w${frame}.png`;
+      }, foxFrameDuration);
+
+      setTimeout(() => {
+        clearInterval(animationTimer);
+        window.location.assign(doorCard.href);
+      }, foxFrameDuration * doorWalkSteps + 100);
+    });
+  });
 
   // Put the fox back into its sitting position after scrolling stops.
   const stopFox = () => {
     clearInterval(animationTimer);
     homeFox.src = "img/fox_sit.png";
     homeFox.alt = "Fox sitting";
+    homeFox.classList.remove("is-facing-left");
     frame = 1;
   };
 
   // Change the ground's texture position to match horizontal scrolling.
   scrollStage.addEventListener("scroll", () => {
+    const currentScrollLeft = scrollStage.scrollLeft;
+    homeFox.classList.toggle(
+      "is-facing-left",
+      currentScrollLeft < previousScrollLeft
+    );
+    previousScrollLeft = currentScrollLeft;
+
     homePage.style.setProperty(
       "--ground-offset",
-      `${-scrollStage.scrollLeft}px`
+      `${-currentScrollLeft}px`
     );
     clearTimeout(stopTimer);
 
@@ -53,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
       animationTimer = setInterval(() => {
         frame = frame === 1 ? 2 : 1;
         homeFox.src = `img/fox_w${frame}.png`;
-      }, 500);
+      }, foxFrameDuration);
     }
 
     // Wait briefly so small scroll events do not stop the animation too soon.
