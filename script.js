@@ -92,6 +92,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const nextButton = homePage.querySelector(".home-side-button-right");
   const getPanelScrollLeft = (panel) =>
     panel.offsetLeft + panel.offsetWidth / 2 - scrollStage.clientWidth / 2;
+  const getClosestPanelIndex = () => {
+    let closestIndex = 0;
+
+    panels.forEach((panel, index) => {
+      if (
+        Math.abs(getPanelScrollLeft(panel) - scrollStage.scrollLeft) <
+        Math.abs(
+          getPanelScrollLeft(panels[closestIndex]) - scrollStage.scrollLeft
+        )
+      ) {
+        closestIndex = index;
+      }
+    });
+
+    return closestIndex;
+  };
   const requestedDoor = new URLSearchParams(window.location.search).get("door");
   const requestedPanelIndex = panels.findIndex(
     (panel) =>
@@ -143,6 +159,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const updateNavigation = () => {
     previousButton.disabled = currentPanelIndex === 0;
     nextButton.disabled = currentPanelIndex === panels.length - 1;
+    panels.forEach((panel, index) => {
+      panel.inert = index !== currentPanelIndex;
+    });
     updateBushFocus();
   };
 
@@ -174,6 +193,11 @@ document.addEventListener("DOMContentLoaded", () => {
         event.shiftKey ||
         event.altKey
       ) {
+        return;
+      }
+
+      if (doorCard.closest(".panel") !== panels[currentPanelIndex]) {
+        event.preventDefault();
         return;
       }
 
@@ -232,6 +256,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Change the ground's texture position to match horizontal scrolling.
   scrollStage.addEventListener("scroll", () => {
     const currentScrollLeft = scrollStage.scrollLeft;
+    currentPanelIndex = getClosestPanelIndex();
     homeFox.classList.toggle(
       "is-facing-left",
       currentScrollLeft < previousScrollLeft
@@ -242,7 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "--ground-offset",
       `${-currentScrollLeft}px`
     );
-    updateBushFocus();
+    updateNavigation();
     clearTimeout(stopTimer);
 
     // Start the walking animation the first time scrolling begins.
@@ -262,5 +287,5 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 500);
   });
 
-  window.addEventListener("resize", updateBushFocus);
+  window.addEventListener("resize", updateNavigation);
 });
