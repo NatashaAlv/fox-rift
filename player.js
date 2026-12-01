@@ -28,9 +28,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const appRoot = new URL(".", window.location.href);
   const requestedRoute =
     new URLSearchParams(window.location.search).get("page") || "index.html";
-  let selectedAudioMode = "music";
+  let selectedAudioMode = "mute";
   let soundEffectsEnabled = false;
-  let userPausedMusic = false;
+  let userPausedMusic = true;
   let musicStartPending = false;
   let activePageName;
 
