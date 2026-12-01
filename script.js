@@ -1,4 +1,91 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const loadingScreen = document.querySelector(".loading-screen");
+  const loadingFrame = loadingScreen?.querySelector(".loading-screen-frame");
+  const loadingFrameSources = [
+    "img/loading_1.png",
+    "img/loading_2.png",
+    "img/loading_3.png",
+    "img/loading_4.png",
+  ];
+  let loadingFrameIndex = 0;
+  let loadingAnimationTimer;
+
+  const loadingFrames = loadingFrameSources.map((source) => {
+    const image = new Image();
+    image.src = source;
+    return image;
+  });
+
+  const hideLoadingScreen = () => {
+    if (!loadingScreen) {
+      return;
+    }
+
+    document.body.classList.remove("is-loading");
+    loadingScreen.setAttribute("aria-hidden", "true");
+    clearInterval(loadingAnimationTimer);
+  };
+  const showLoadingScreen = () => {
+    if (!loadingScreen || !loadingFrame) {
+      return;
+    }
+
+    document.body.classList.add("is-loading");
+    loadingScreen.setAttribute("aria-hidden", "false");
+    clearInterval(loadingAnimationTimer);
+    loadingFrameIndex = 0;
+    loadingFrame.src = loadingFrames[loadingFrameIndex].src;
+
+    loadingAnimationTimer = setInterval(() => {
+      loadingFrameIndex = (loadingFrameIndex + 1) % loadingFrameSources.length;
+      loadingFrame.src = loadingFrames[loadingFrameIndex].src;
+    }, 400);
+  };
+
+  if (loadingScreen) {
+    if (document.body.classList.contains("is-loading")) {
+      showLoadingScreen();
+    }
+
+    window.addEventListener("load", hideLoadingScreen, { once: true });
+    window.addEventListener("pageshow", hideLoadingScreen);
+  }
+
+  document.addEventListener("click", (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      !(event.target instanceof Element)
+    ) {
+      return;
+    }
+
+    const link = event.target.closest("a[href]");
+    if (!link || link.hasAttribute("download")) {
+      return;
+    }
+
+    const target = link.getAttribute("target");
+    if (target && target.toLowerCase() !== "_self") {
+      return;
+    }
+
+    const destination = new URL(link.href, window.location.href);
+    if (
+      destination.origin !== window.location.origin ||
+      (destination.pathname === window.location.pathname &&
+        destination.search === window.location.search)
+    ) {
+      return;
+    }
+
+    showLoadingScreen();
+  });
+
   // Add the active style to the current page's navigation link.
   const currentPage = window.location.pathname.split("/").pop() || "index.html";
 
@@ -72,7 +159,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       setTimeout(() => {
         clearInterval(animationTimer);
-        window.location.assign(landingDoor.href);
+        showLoadingScreen();
+        setTimeout(() => {
+          window.location.assign(landingDoor.href);
+        }, 2000);
       }, foxFrameDuration * doorWalkSteps + 100);
     });
   }
