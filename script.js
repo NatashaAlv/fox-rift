@@ -77,6 +77,89 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const projectsPage = document.querySelector("body.projects-page");
+  if (projectsPage) {
+    const carousel = projectsPage.querySelector(".project-carousel");
+    const panels = Array.from(carousel.querySelectorAll(".project-panel"));
+    const previousButton = projectsPage.querySelector(
+      ".project-carousel-button-left"
+    );
+    const nextButton = projectsPage.querySelector(
+      ".project-carousel-button-right"
+    );
+    const indicators = Array.from(
+      projectsPage.querySelectorAll(".project-carousel-dot")
+    );
+    let currentPanelIndex = 0;
+    const carouselFocus = Number.parseFloat(
+      getComputedStyle(projectsPage).getPropertyValue("--project-carousel-focus")
+    ) / 100;
+
+    const getPanelScrollLeft = (panel) =>
+      panel.offsetLeft +
+      panel.offsetWidth / 2 -
+      carousel.clientWidth * carouselFocus;
+    const getClosestPanelIndex = () => {
+      let closestIndex = 0;
+
+      panels.forEach((panel, index) => {
+        if (
+          Math.abs(getPanelScrollLeft(panel) - carousel.scrollLeft) <
+          Math.abs(
+            getPanelScrollLeft(panels[closestIndex]) - carousel.scrollLeft
+          )
+        ) {
+          closestIndex = index;
+        }
+      });
+
+      return closestIndex;
+    };
+    const updateNavigation = () => {
+      previousButton.disabled = currentPanelIndex === 0;
+      nextButton.disabled = currentPanelIndex === panels.length - 1;
+      panels.forEach((panel, index) => {
+        panel.inert = index !== currentPanelIndex;
+        panel.classList.toggle("is-before-current", index < currentPanelIndex);
+      });
+      indicators.forEach((indicator, index) => {
+        if (index === currentPanelIndex) {
+          indicator.setAttribute("aria-current", "true");
+        } else {
+          indicator.removeAttribute("aria-current");
+        }
+      });
+    };
+    const navigatePanel = (panelIndex) => {
+      currentPanelIndex = Math.max(0, Math.min(panels.length - 1, panelIndex));
+      carousel.scrollTo({
+        left: getPanelScrollLeft(panels[currentPanelIndex]),
+        behavior: "smooth",
+      });
+      updateNavigation();
+    };
+
+    carousel.scrollLeft = getPanelScrollLeft(panels[currentPanelIndex]);
+    previousButton.addEventListener("click", () =>
+      navigatePanel(currentPanelIndex - 1)
+    );
+    nextButton.addEventListener("click", () =>
+      navigatePanel(currentPanelIndex + 1)
+    );
+    indicators.forEach((indicator, index) => {
+      indicator.addEventListener("click", () => navigatePanel(index));
+    });
+    carousel.addEventListener("scroll", () => {
+      currentPanelIndex = getClosestPanelIndex();
+      updateNavigation();
+    });
+    window.addEventListener("resize", () => {
+      carousel.scrollLeft = getPanelScrollLeft(panels[currentPanelIndex]);
+      updateNavigation();
+    });
+    updateNavigation();
+  }
+
   // The rest of this code only runs on the home page.
   const homePage = document.querySelector("body.home-page");
   if (!homePage) {

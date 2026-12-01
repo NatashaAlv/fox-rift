@@ -11,30 +11,90 @@
       Rotate your phone to landscape to view this site.
     </div>
     <main class="projects-scene" aria-label="Portfolio projects">
-      <div class="project-doors" aria-label="Project doors">
-        <a href="home.html" class="project-door" aria-label="Back to home">
-          <img src="img/door.png" alt="" />
-          <span>Back to home</span>
-        </a>
-        <button type="button" class="project-door" aria-label="Project 2">
-          <img src="img/door.png" alt="" />
-          <span>Project 1</span>
-        </button>
-        <button type="button" class="project-door" aria-label="Project 3">
-          <img src="img/door.png" alt="" />
-          <span>Project 2</span>
-        </button>
-        <button type="button" class="project-door" aria-label="Project 4">
-          <img src="img/door.png" alt="" />
-          <span>Project 3</span>
-        </button>
-        <button type="button" class="project-door" aria-label="Project 5">
-          <img src="img/door.png" alt="" />
-          <span>Project 4</span>
-        </button>
+      <a
+        href="home.html?door=projects"
+        class="projects-exit"
+        aria-label="Exit to home"
+      >
+        <span>Exit</span>
+        <img src="img/door.png" alt="Exit door" />
+      </a>
+      <button
+        class="project-carousel-button project-carousel-button-left"
+        type="button"
+        aria-label="Previous project"
+        aria-controls="project-carousel"
+        disabled
+      >
+        <img src="img/bttn.png" alt="" />
+      </button>
+      <button
+        class="project-carousel-button project-carousel-button-right"
+        type="button"
+        aria-label="Next project"
+        aria-controls="project-carousel"
+      >
+        <img src="img/bttn.png" alt="" />
+      </button>
+      <div
+        class="project-carousel"
+        id="project-carousel"
+        aria-label="Project doors"
+      >
+        <section class="project-panel">
+          <button type="button" class="project-door" aria-label="Project 1">
+            <img src="img/door.png" alt="" />
+            <span>Project 1</span>
+          </button>
+        </section>
+        <section class="project-panel">
+          <button type="button" class="project-door" aria-label="Project 2">
+            <img src="img/door.png" alt="" />
+            <span>Project 2</span>
+          </button>
+        </section>
+        <section class="project-panel">
+          <button type="button" class="project-door" aria-label="Project 3">
+            <img src="img/door.png" alt="" />
+            <span>Project 3</span>
+          </button>
+        </section>
+        <section class="project-panel">
+          <button type="button" class="project-door" aria-label="Project 4">
+            <img src="img/door.png" alt="" />
+            <span>Project 4</span>
+          </button>
+        </section>
       </div>
+      <nav class="project-carousel-indicators" aria-label="Choose a project">
+        <button
+          class="project-carousel-dot"
+          type="button"
+          aria-label="Go to Project 1"
+          aria-controls="project-carousel"
+          aria-current="true"
+        ></button>
+        <button
+          class="project-carousel-dot"
+          type="button"
+          aria-label="Go to Project 2"
+          aria-controls="project-carousel"
+        ></button>
+        <button
+          class="project-carousel-dot"
+          type="button"
+          aria-label="Go to Project 3"
+          aria-controls="project-carousel"
+        ></button>
+        <button
+          class="project-carousel-dot"
+          type="button"
+          aria-label="Go to Project 4"
+          aria-controls="project-carousel"
+        ></button>
+      </nav>
 
-      <img class="projects-fox" src="img/fox_sit.png" alt="Fox sitting" />
+      <img class="projects-fox" src="img/fox_float.png" alt="Fox floating" />
     </main>
 
     <script src="script.js"></script>
