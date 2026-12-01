@@ -588,6 +588,7 @@ body.projects-page .project-carousel {
   padding: 3rem 7.5vw 3rem 42.5vw;
   overflow-x: hidden;
   overflow-y: hidden;
+  scroll-behavior: smooth;
   scroll-padding-left: 42.5vw;
   scroll-snap-type: x mandatory;
   transform: translateY(var(--project-center-offset));

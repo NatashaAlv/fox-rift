@@ -222,10 +222,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const navigatePanel = (panelIndex) => {
       currentPanelIndex = Math.max(0, Math.min(panels.length - 1, panelIndex));
-      carousel.scrollTo({
-        left: getPanelScrollLeft(panels[currentPanelIndex]),
-        behavior: "smooth",
-      });
+      carousel.scrollLeft = getPanelScrollLeft(panels[currentPanelIndex]);
       updateNavigation();
     };
 
