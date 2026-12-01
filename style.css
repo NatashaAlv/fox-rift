@@ -304,7 +304,7 @@ body.home-page::after {
   z-index: 0;
 }
 
-body.home-page .topbar {
+.topbar {
   position: relative;
   z-index: 10;
   display: flex;
@@ -315,8 +315,8 @@ body.home-page .topbar {
   backdrop-filter: blur(4px);
 }
 
-body.home-page .brand,
-body.home-page .main-nav a {
+.brand,
+.main-nav a {
   color: #f2efe7;
   text-decoration: none;
   text-transform: uppercase;
@@ -324,20 +324,20 @@ body.home-page .main-nav a {
   font-size: 1rem;
 }
 
-body.home-page .brand {
+.brand {
   font-weight: 700;
 }
 
-body.home-page .main-nav {
+.main-nav {
   display: flex;
   gap: 1.5rem;
 }
 
-body.home-page .main-nav a {
+.main-nav a {
   opacity: 0.8;
 }
 
-body.home-page .main-nav a.active {
+.main-nav a.active {
   opacity: 1;
   color: #fff4da;
 }
@@ -473,9 +473,14 @@ body.projects-page {
   background-repeat: no-repeat;
 }
 
-body.projects-page .topbar {
-  position: relative;
-  z-index: 2;
+body.projects-page .topbar,
+body.about-page .topbar,
+body.contact-page .topbar,
+body.project-detail-page .topbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
 }
 
 body.projects-page .projects-scene {
@@ -487,7 +492,7 @@ body.projects-page .projects-scene {
 
 body.projects-page .projects-exit {
   position: absolute;
-  top: 1.5rem;
+  top: 5rem;
   left: 1.5rem;
   z-index: 3;
   width: clamp(70px, 8vw, 110px);
@@ -643,6 +648,7 @@ body.projects-page .project-door {
   background: transparent;
   cursor: pointer;
   color: #f5f1e8;
+  text-decoration: none;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-size: 0.9rem;
@@ -665,6 +671,76 @@ body.projects-page .project-door img {
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
 }
 
+/* ==============================
+   Project detail pages
+   ============================== */
+body.project-detail-page {
+  min-height: 100vh;
+  background: #0c1220;
+}
+
+body.project-detail-page .project-detail-exit {
+  position: absolute;
+  top: 5rem;
+  left: 1.5rem;
+  z-index: 1;
+  width: clamp(70px, 8vw, 110px);
+  color: #f5f1e8;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.65rem;
+}
+
+body.project-detail-page .project-detail-exit span {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+body.project-detail-page .project-detail-exit img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+
+body.project-detail-page .project-detail {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 8rem 10vw 5rem;
+  color: #f5f1e8;
+}
+
+body.project-detail-page .project-detail-card {
+  width: min(100%, 760px);
+  padding: clamp(2rem, 6vw, 4rem);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(13, 18, 27, 0.5);
+  text-align: center;
+}
+
+body.project-detail-page .project-detail-eyebrow {
+  margin: 0 0 0.8rem;
+  color: rgba(245, 241, 232, 0.65);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+body.project-detail-page .project-detail-card h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.1;
+  font-weight: 400;
+}
+
+body.project-detail-page .project-detail-placeholder {
+  margin: 1.5rem 0 0;
+  color: rgba(245, 241, 232, 0.78);
+  line-height: 1.7;
+}
+
 /* ====================
    About page: about.html
    ==================== */
@@ -675,7 +751,7 @@ body.about-page {
 
 body.about-page .about-exit {
   position: absolute;
-  top: 1.5rem;
+  top: 5rem;
   left: 1.5rem;
   z-index: 1;
   width: clamp(70px, 8vw, 110px);
@@ -772,7 +848,7 @@ body.contact-page {
 
 body.contact-page .contact-exit {
   position: absolute;
-  top: 1.5rem;
+  top: 5rem;
   left: 1.5rem;
   z-index: 1;
   width: clamp(70px, 8vw, 110px);
@@ -911,6 +987,10 @@ body.contact-page .contact-form button {
   body.contact-page .contact-content {
     grid-template-columns: 1fr;
   }
+
+  body.project-detail-page .project-detail {
+    padding: 7rem 1.5rem 3rem;
+  }
 }
 
 /* Home page adjustments for smaller screens. */
@@ -925,6 +1005,13 @@ body.contact-page .contact-form button {
   body.home-page .main-nav {
     gap: 0.9rem;
     flex-wrap: wrap;
+  }
+
+  body.projects-page .topbar,
+  body.about-page .topbar,
+  body.contact-page .topbar,
+  body.project-detail-page .topbar {
+    padding: 1rem 1rem 0;
   }
 
   body.home-page .scroll-stage {
@@ -1056,7 +1143,7 @@ body.contact-page .contact-form button {
     font-size: 1rem;
   }
 
-  body.home-page .topbar {
+  .topbar {
     flex-direction: row;
     align-items: center;
     gap: 0.5rem;
@@ -1073,13 +1160,13 @@ body.contact-page .contact-form button {
     --bush-door-mask-radius: 130px;
   }
 
-  body.home-page .brand,
-  body.home-page .main-nav a {
+  .brand,
+  .main-nav a {
     font-size: 0.75rem;
     letter-spacing: 0.08em;
   }
 
-  body.home-page .main-nav {
+  .main-nav {
     flex-wrap: nowrap;
     gap: 0.7rem;
   }
@@ -1165,8 +1252,9 @@ body.contact-page .contact-form button {
 
   body.projects-page .projects-exit,
   body.about-page .about-exit,
-  body.contact-page .contact-exit {
-    top: 0.5rem;
+  body.contact-page .contact-exit,
+  body.project-detail-page .project-detail-exit {
+    top: 2.5rem;
     left: 0.75rem;
     width: 56px;
     font-size: 0.55rem;
