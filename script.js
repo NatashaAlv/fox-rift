@@ -1,4 +1,10 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const hasParentPlayer =
+    window.parent !== window &&
+    document.referrer &&
+    new URL(document.referrer).origin === window.location.origin &&
+    typeof window.parent.startBackgroundMusic === "function" &&
+    typeof window.parent.areSoundEffectsEnabled === "function";
   const loadingScreen = document.querySelector(".loading-screen");
   const loadingFrame = loadingScreen?.querySelector(".loading-screen-frame");
   const loadingFrameSources = [
@@ -9,6 +15,63 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
   let loadingFrameIndex = 0;
   let loadingAnimationTimer;
+  const createSound = (source) => {
+    const sound = new Audio(source);
+    sound.preload = "auto";
+    return sound;
+  };
+  const clickSound = createSound("sfx/click.wav");
+  const doorClickSound = createSound("sfx/door_click.wav");
+  const stepSound = createSound("sfx/step.wav");
+  const loadingSound = createSound("sfx/loading.wav");
+  const soundEffects = [clickSound, doorClickSound, stepSound, loadingSound];
+  const loadingSoundDelay = 500;
+  const clickNavigationDelay = 200;
+  const doorNavigationDelay = 1500;
+  const doorSelector =
+    ".door-link, .door-card, .project-door, .projects-exit, .about-exit, .contact-exit, .project-detail-exit";
+  let loadingSoundTimer;
+  const stopSoundEffects = () => {
+    soundEffects.forEach((sound) => {
+      sound.pause();
+      sound.currentTime = 0;
+    });
+  };
+  window.stopSoundEffects = stopSoundEffects;
+  const canPlaySoundEffects = () =>
+    !hasParentPlayer ||
+    window.parent.areSoundEffectsEnabled?.() === true;
+  const playSound = (sound) => {
+    if (!canPlaySoundEffects()) {
+      return;
+    }
+
+    sound.pause();
+    sound.currentTime = 0;
+    const playback = sound.play();
+    if (playback) {
+      playback.catch((error) => {
+        console.error(`Unable to play ${sound.src}`, error);
+      });
+    }
+  };
+
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (event.button !== 0 || !(event.target instanceof Element)) {
+        return;
+      }
+
+      if (hasParentPlayer) {
+        window.parent.startBackgroundMusic?.();
+      }
+
+      const isDoor = event.target.closest(doorSelector);
+      playSound(isDoor ? doorClickSound : clickSound);
+    },
+    true
+  );
 
   const loadingFrames = loadingFrameSources.map((source) => {
     const image = new Image();
@@ -21,11 +84,14 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    clearTimeout(loadingSoundTimer);
+    loadingSound.pause();
+    loadingSound.currentTime = 0;
     document.body.classList.remove("is-loading");
     loadingScreen.setAttribute("aria-hidden", "true");
     clearInterval(loadingAnimationTimer);
   };
-  const showLoadingScreen = () => {
+  const showLoadingScreen = ({ playLoadingSound = true } = {}) => {
     if (!loadingScreen || !loadingFrame) {
       return;
     }
@@ -33,8 +99,19 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.add("is-loading");
     loadingScreen.setAttribute("aria-hidden", "false");
     clearInterval(loadingAnimationTimer);
+    clearTimeout(loadingSoundTimer);
+    loadingSound.pause();
+    loadingSound.currentTime = 0;
     loadingFrameIndex = 0;
     loadingFrame.src = loadingFrames[loadingFrameIndex].src;
+
+    if (playLoadingSound) {
+      loadingSoundTimer = setTimeout(() => {
+        if (document.body.classList.contains("is-loading")) {
+          playSound(loadingSound);
+        }
+      }, loadingSoundDelay);
+    }
 
     loadingAnimationTimer = setInterval(() => {
       loadingFrameIndex = (loadingFrameIndex + 1) % loadingFrameSources.length;
@@ -80,10 +157,20 @@ document.addEventListener("DOMContentLoaded", () => {
       (destination.pathname === window.location.pathname &&
         destination.search === window.location.search)
     ) {
+      if (destination.href === window.location.href) {
+        event.preventDefault();
+      }
+
       return;
     }
 
-    showLoadingScreen();
+    const isDoor = link.matches(doorSelector);
+    event.preventDefault();
+    showLoadingScreen({ playLoadingSound: false });
+    window.setTimeout(
+      () => window.location.assign(destination.href),
+      isDoor ? doorNavigationDelay : clickNavigationDelay
+    );
   });
 
   // Add the active style to the current page's navigation link.
@@ -144,6 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       landingFox.classList.toggle("is-facing-left", distanceToDoor < 0);
       landingFox.src = "img/fox_w1.png";
+      playSound(stepSound);
       landingFox.alt = "Fox walking";
       landingFoxWrap.classList.add("is-walking-to-door");
 
@@ -155,6 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
       animationTimer = setInterval(() => {
         frame = frame === 1 ? 2 : 1;
         landingFox.src = `img/fox_w${frame}.png`;
+        playSound(stepSound);
       }, foxFrameDuration);
 
       setTimeout(() => {
@@ -389,6 +478,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       homeFox.classList.toggle("is-facing-left", distanceToDoor < 0);
       homeFox.src = "img/fox_w1.png";
+      playSound(stepSound);
       homeFox.alt = "Fox walking";
       frame = 1;
       previousButton.disabled = true;
@@ -403,6 +493,7 @@ document.addEventListener("DOMContentLoaded", () => {
       animationTimer = setInterval(() => {
         frame = frame === 1 ? 2 : 1;
         homeFox.src = `img/fox_w${frame}.png`;
+        playSound(stepSound);
         updateBushFocus();
       }, foxFrameDuration);
 
@@ -443,10 +534,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // Start the walking animation the first time scrolling begins.
     if (!animationTimer) {
       homeFox.src = "img/fox_w1.png";
+      playSound(stepSound);
       homeFox.alt = "Fox walking";
       animationTimer = setInterval(() => {
         frame = frame === 1 ? 2 : 1;
         homeFox.src = `img/fox_w${frame}.png`;
+        playSound(stepSound);
       }, foxFrameDuration);
     }
 

@@ -42,6 +42,61 @@ body {
   min-height: 100vh;
 }
 
+body.music-shell {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.music-shell #site-frame {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  border: 0;
+  background: #0c1220;
+}
+
+body.music-shell #audio-mode {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20000;
+  display: flex;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(9, 12, 18, 0.85);
+}
+
+body.music-shell #audio-mode button {
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #f5f1e8;
+  font: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+body.music-shell #audio-mode button[aria-pressed="true"] {
+  background: #f5f1e8;
+  color: #0c1220;
+}
+
+body.music-shell #audio-mode button:focus-visible {
+  outline: 2px solid #fff4da;
+  outline-offset: 3px;
+}
+
 .loading-screen {
   position: fixed;
   inset: 0;
