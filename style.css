@@ -127,10 +127,6 @@ body.is-loading > .loading-screen {
   font-size: 0.8rem;
 }
 
-.orientation-prompt {
-  display: none;
-}
-
 /* =========================
    Landing page: index.html
    ========================= */
@@ -1115,26 +1111,177 @@ body.contact-page .contact-form button {
 }
 
 @media (max-width: 600px) and (orientation: portrait) {
-  body {
-    overflow: hidden;
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem 0;
   }
 
-  body > :not(.orientation-prompt) {
-    visibility: hidden;
+  .brand,
+  .main-nav a {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
   }
 
-  body > .orientation-prompt {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: grid;
-    place-items: center;
-    padding: 2rem;
-    background: #0c1220;
-    color: #f5f1e8;
-    font-size: clamp(1.25rem, 5vw, 2rem);
-    line-height: 1.5;
-    text-align: center;
+  .main-nav {
+    flex-wrap: wrap;
+    gap: 0.4rem 0.85rem;
+  }
+
+  body.landing-page::after,
+  body.home-page::after {
+    height: 110px;
+  }
+
+  body.landing-page .landing-scene {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 2rem 0.75rem 6rem;
+  }
+
+  body.landing-page .hero-copy h1 {
+    font-size: clamp(1.7rem, 8vw, 2.4rem);
+    letter-spacing: 0.06em;
+    -webkit-text-stroke: 3px #000;
+  }
+
+  body.landing-page .floating-words {
+    gap: 0.35rem;
+    margin-top: 1rem;
+  }
+
+  body.landing-page .scene-objects {
+    bottom: 3.5rem;
+    height: 45vh;
+    min-height: 0;
+  }
+
+  body.landing-page .fox-wrap {
+    left: 23%;
+    bottom: 1.5rem;
+  }
+
+  body.landing-page .fox {
+    width: clamp(100px, 28vw, 125px);
+  }
+
+  body.landing-page .door-link {
+    right: 10%;
+    bottom: 1.25rem;
+  }
+
+  body.landing-page .door-link span {
+    margin-bottom: 0.3rem;
+    font-size: 0.75rem;
+  }
+
+  body.landing-page .door {
+    width: clamp(120px, 35vw, 150px);
+  }
+
+  body.landing-page .ground-names {
+    left: 0.5rem;
+    right: 10rem;
+    bottom: 0.5rem;
+    justify-content: flex-start;
+    gap: 0.2rem 0.55rem;
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  body.home-page::before {
+    background-size: auto 55vh;
+  }
+
+  body.home-page .scroll-stage {
+    height: calc(100vh - 110px);
+    height: calc(100dvh - 110px);
+    min-height: 380px;
+    gap: 1rem;
+    padding: 1rem 15vw 80px;
+  }
+
+  body.home-page .panel {
+    flex-basis: 70vw;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+  }
+
+  body.home-page .door-card {
+    transform: none;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  body.home-page .door-art {
+    width: clamp(150px, 58vw, 230px);
+  }
+
+  body.home-page .home-fox-wrap {
+    left: 4vw;
+    bottom: 75px;
+  }
+
+  body.home-page .home-fox {
+    width: clamp(70px, 22vw, 95px);
+  }
+
+  body.home-page .home-side-button {
+    width: 2.25rem;
+  }
+
+  body.projects-page {
+    --project-center-offset: 0px;
+    --project-carousel-focus: 50%;
+  }
+
+  body.projects-page .projects-scene {
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+
+  body.projects-page .projects-exit {
+    top: 5.5rem;
+    width: 52px;
+  }
+
+  body.projects-page .projects-fox {
+    display: none;
+  }
+
+  body.projects-page .project-carousel {
+    padding: 3rem 15vw 6rem;
+    scroll-padding-left: 15vw;
+  }
+
+  body.projects-page .project-panel {
+    flex-basis: 70vw;
+    min-width: 0;
+  }
+
+  body.projects-page .project-door {
+    width: clamp(140px, 58vw, 230px);
+  }
+
+  body.projects-page .project-carousel-button {
+    width: 2.25rem;
+  }
+
+  body.projects-page .project-carousel-indicators {
+    bottom: 6rem;
+  }
+
+  body.music-shell #audio-mode {
+    right: 0.5rem;
+    bottom: 0.5rem;
+  }
+
+  body.music-shell #audio-mode button {
+    padding: 0.45rem 0.6rem;
+    font-size: 0.65rem;
   }
 }
 

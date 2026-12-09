@@ -269,7 +269,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const indicators = Array.from(
       projectsPage.querySelectorAll(".project-carousel-dot")
     );
-    let currentPanelIndex = 0;
+    const requestedDoor = new URLSearchParams(window.location.search).get("door");
+    const requestedPanelIndex = panels.findIndex(
+      (panel) =>
+        panel.querySelector(".project-door").getAttribute("href") ===
+        `${requestedDoor}.html`
+    );
+    let currentPanelIndex = Math.max(requestedPanelIndex, 0);
     let scrollSnapTimer;
     const carouselFocus = Number.parseFloat(
       getComputedStyle(projectsPage).getPropertyValue("--project-carousel-focus")
