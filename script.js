@@ -270,6 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
       projectsPage.querySelectorAll(".project-carousel-dot")
     );
     let currentPanelIndex = 0;
+    let scrollSnapTimer;
     const carouselFocus = Number.parseFloat(
       getComputedStyle(projectsPage).getPropertyValue("--project-carousel-focus")
     ) / 100;
@@ -294,6 +295,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
       return closestIndex;
     };
+    const restoreScrollSnap = () => {
+      clearTimeout(scrollSnapTimer);
+      carousel.classList.remove("is-programmatic-scrolling");
+    };
+    const scheduleScrollSnapRestore = () => {
+      clearTimeout(scrollSnapTimer);
+      scrollSnapTimer = window.setTimeout(restoreScrollSnap, 150);
+    };
     const updateNavigation = () => {
       previousButton.disabled = currentPanelIndex === 0;
       nextButton.disabled = currentPanelIndex === panels.length - 1;
@@ -311,8 +320,10 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const navigatePanel = (panelIndex) => {
       currentPanelIndex = Math.max(0, Math.min(panels.length - 1, panelIndex));
+      carousel.classList.add("is-programmatic-scrolling");
       carousel.scrollLeft = getPanelScrollLeft(panels[currentPanelIndex]);
       updateNavigation();
+      scheduleScrollSnapRestore();
     };
 
     carousel.scrollLeft = getPanelScrollLeft(panels[currentPanelIndex]);
@@ -328,6 +339,9 @@ document.addEventListener("DOMContentLoaded", () => {
     carousel.addEventListener("scroll", () => {
       currentPanelIndex = getClosestPanelIndex();
       updateNavigation();
+      if (carousel.classList.contains("is-programmatic-scrolling")) {
+        scheduleScrollSnapRestore();
+      }
     });
     window.addEventListener("resize", () => {
       carousel.scrollLeft = getPanelScrollLeft(panels[currentPanelIndex]);

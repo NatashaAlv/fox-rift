@@ -649,6 +649,10 @@ body.projects-page .project-carousel {
   transform: translateY(var(--project-center-offset));
 }
 
+body.projects-page .project-carousel.is-programmatic-scrolling {
+  scroll-snap-type: none;
+}
+
 body.projects-page .project-carousel-indicators {
   position: absolute;
   left: 50%;
