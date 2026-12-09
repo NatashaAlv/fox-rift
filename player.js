@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const frame = document.querySelector("#site-frame");
+  // The player keeps audio running while it swaps the page inside this frame.
+  const siteFrame = document.querySelector("#site-frame");
   const music = document.querySelector("#background-music");
   const pageSfx = document.querySelector("#page-sfx");
   const audioMode = document.querySelector("#audio-mode");
@@ -17,17 +18,25 @@ document.addEventListener("DOMContentLoaded", () => {
     "project-3.html",
     "project-4.html",
   ]);
+  const projectPageSfx = {
+    src: "sfx/projects_chimes.wav",
+    volume: 0.3,
+    loop: true,
+  };
+  // Reuse one track for all project pages instead of repeating its settings.
   const pageSfxTracks = {
     "home.html": { src: "sfx/home_wind.mp3", volume: 0.25, loop: true },
-    "projects.html": { src: "sfx/projects_chimes.wav", volume: 0.3, loop: true },
-    "project-1.html": { src: "sfx/projects_chimes.wav", volume: 0.3, loop: true },
-    "project-2.html": { src: "sfx/projects_chimes.wav", volume: 0.3, loop: true },
-    "project-3.html": { src: "sfx/projects_chimes.wav", volume: 0.3, loop: true },
-    "project-4.html": { src: "sfx/projects_chimes.wav", volume: 0.3, loop: true },
+    "projects.html": projectPageSfx,
+    "project-1.html": projectPageSfx,
+    "project-2.html": projectPageSfx,
+    "project-3.html": projectPageSfx,
+    "project-4.html": projectPageSfx,
   };
   const appRoot = new URL(".", window.location.href);
+  // frame-router.js puts the page to show in the "page" query parameter.
   const requestedRoute =
     new URLSearchParams(window.location.search).get("page") || "index.html";
+  // Remember the selected mode and music state while the inner page changes.
   let selectedAudioMode = "mute";
   let soundEffectsEnabled = false;
   let userPausedMusic = true;
@@ -37,6 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const getPageUrl = (route) => {
     const pageUrl = new URL(route, appRoot);
     const pageName = pageUrl.pathname.slice(appRoot.pathname.length);
+    // Only load pages from this site that the player is allowed to show.
     if (pageUrl.origin !== window.location.origin || !pageRoutes.has(pageName)) {
       return new URL("index.html", appRoot);
     }
@@ -45,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   activePageName = getPageUrl(requestedRoute).pathname.slice(appRoot.pathname.length);
   const updateAudioMode = () => {
+    // Keep the buttons' screen-reader state in sync with the selected mode.
     sfxToggle.setAttribute("aria-pressed", String(selectedAudioMode === "sfx"));
     muteToggle.setAttribute("aria-pressed", String(selectedAudioMode === "mute"));
     musicToggle.setAttribute(
@@ -53,6 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   };
   const startBackgroundMusic = () => {
+    // Start music only when selected, not already playing, and not starting yet.
     if (
       soundEffectsEnabled ||
       userPausedMusic ||
@@ -80,9 +92,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   const stopCurrentSoundEffects = () => {
-    frame.contentWindow.stopSoundEffects?.();
+    if (typeof siteFrame.contentWindow.stopSoundEffects === "function") {
+      siteFrame.contentWindow.stopSoundEffects();
+    }
   };
   const syncPageSfx = ({ restart = false } = {}) => {
+    // Pick a track for the current page only when the user chose SFX mode.
     const track = soundEffectsEnabled ? pageSfxTracks[activePageName] : null;
     if (!track) {
       pageSfx.pause();
@@ -110,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   const setAudioMode = (mode) => {
+    // Music and sound effects are separate modes, so stop the other audio first.
     selectedAudioMode = mode;
     soundEffectsEnabled = mode === "sfx";
 
@@ -160,6 +176,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    // Let the left and right arrow keys move between the three audio buttons.
     event.preventDefault();
     const direction = event.key === "ArrowRight" ? 1 : -1;
     const nextIndex = (currentIndex + direction + buttons.length) % buttons.length;
@@ -168,13 +185,14 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   updateAudioMode();
 
-  frame.addEventListener("load", () => {
-    const pageUrl = new URL(frame.contentWindow.location.href);
+  siteFrame.addEventListener("load", () => {
+    const pageUrl = new URL(siteFrame.contentWindow.location.href);
     const pageName = pageUrl.pathname.slice(appRoot.pathname.length);
     if (pageUrl.origin !== window.location.origin || !pageRoutes.has(pageName)) {
       return;
     }
 
+    // Keep the address bar in step with the page shown inside the frame.
     window.history.replaceState(
       { persistentMusic: true },
       "",
@@ -184,6 +202,6 @@ document.addEventListener("DOMContentLoaded", () => {
     syncPageSfx();
   });
 
-  frame.src = getPageUrl(requestedRoute).href;
+  siteFrame.src = getPageUrl(requestedRoute).href;
   startBackgroundMusic();
 });

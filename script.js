@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // The player frame coordinates music and sound effects for this page.
   const hasParentPlayer =
     window.parent !== window &&
     document.referrer &&
@@ -15,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
   let loadingFrameIndex = 0;
   let loadingAnimationTimer;
+  // Create audio once so later clicks can replay the same sound.
   const createSound = (source) => {
     const sound = new Audio(source);
     sound.preload = "auto";
@@ -37,15 +39,21 @@ document.addEventListener("DOMContentLoaded", () => {
       sound.currentTime = 0;
     });
   };
+  // The player calls this when the user switches away from SFX mode.
   window.stopSoundEffects = stopSoundEffects;
-  const canPlaySoundEffects = () =>
-    !hasParentPlayer ||
-    window.parent.areSoundEffectsEnabled?.() === true;
+  const canPlaySoundEffects = () => {
+    if (!hasParentPlayer) {
+      return true;
+    }
+
+    return window.parent.areSoundEffectsEnabled() === true;
+  };
   const playSound = (sound) => {
     if (!canPlaySoundEffects()) {
       return;
     }
 
+    // Restart the sound so quick repeated clicks are audible.
     sound.pause();
     sound.currentTime = 0;
     const playback = sound.play();
@@ -56,6 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
+  // Capture the click before link navigation starts.
   document.addEventListener(
     "click",
     (event) => {
@@ -64,7 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (hasParentPlayer) {
-        window.parent.startBackgroundMusic?.();
+        window.parent.startBackgroundMusic();
       }
 
       const isDoor = event.target.closest(doorSelector);
@@ -73,6 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
     true
   );
 
+  // Preload the small sequence of images used by the loading screen.
   const loadingFrames = loadingFrameSources.map((source) => {
     const image = new Image();
     image.src = source;
@@ -91,6 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadingScreen.setAttribute("aria-hidden", "true");
     clearInterval(loadingAnimationTimer);
   };
+  // Show the loading screen and animate its frames while a page is changing.
   const showLoadingScreen = ({ playLoadingSound = true } = {}) => {
     if (!loadingScreen || !loadingFrame) {
       return;
@@ -105,6 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadingFrameIndex = 0;
     loadingFrame.src = loadingFrames[loadingFrameIndex].src;
 
+    // A loading sound is optional when another click sound just played.
     if (playLoadingSound) {
       loadingSoundTimer = setTimeout(() => {
         if (document.body.classList.contains("is-loading")) {
@@ -128,7 +140,9 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("pageshow", hideLoadingScreen);
   }
 
+  // Delay normal same-site links so the loading animation can be seen.
   document.addEventListener("click", (event) => {
+    // Leave modified clicks alone so browser shortcuts like Cmd-click still work.
     if (
       event.defaultPrevented ||
       event.button !== 0 ||
@@ -147,11 +161,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const target = link.getAttribute("target");
+    // Leave links that open a new tab or window to the browser.
     if (target && target.toLowerCase() !== "_self") {
       return;
     }
 
     const destination = new URL(link.href, window.location.href);
+    // Do not delay links to another site or to the page we are already on.
     if (
       destination.origin !== window.location.origin ||
       (destination.pathname === window.location.pathname &&
@@ -203,6 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let animationTimer;
     let frame = 1;
 
+    // Walk the fox to the door before opening the home page.
     landingDoor.addEventListener("click", (event) => {
       if (
         event.defaultPrevented ||
@@ -229,6 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const doorCenter = doorRect.left + doorRect.width / 2;
       const distanceToDoor = doorCenter - foxCenter;
 
+      // Face the fox toward the door and move it on the next animation frame.
       landingFox.classList.toggle("is-facing-left", distanceToDoor < 0);
       landingFox.src = "img/fox_w1.png";
       playSound(stepSound);
@@ -269,6 +287,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const indicators = Array.from(
       projectsPage.querySelectorAll(".project-carousel-dot")
     );
+    // Returning from a project page adds ?door=project-N to this URL.
     const requestedDoor = new URLSearchParams(window.location.search).get("door");
     const requestedPanelIndex = panels.findIndex(
       (panel) =>
@@ -277,30 +296,34 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     let currentPanelIndex = Math.max(requestedPanelIndex, 0);
     let scrollSnapTimer;
+    // Read the focus point from CSS so the carousel can use different layouts.
     const carouselFocus = Number.parseFloat(
       getComputedStyle(projectsPage).getPropertyValue("--project-carousel-focus")
     ) / 100;
 
+    // Find the scroll position that places a panel at the chosen focus point.
     const getPanelScrollLeft = (panel) =>
       panel.offsetLeft +
       panel.offsetWidth / 2 -
       carousel.clientWidth * carouselFocus;
+    // Find the panel whose target position is closest to the current scroll.
     const getClosestPanelIndex = () => {
       let closestIndex = 0;
+      let closestDistance = Infinity;
 
       panels.forEach((panel, index) => {
-        if (
-          Math.abs(getPanelScrollLeft(panel) - carousel.scrollLeft) <
-          Math.abs(
-            getPanelScrollLeft(panels[closestIndex]) - carousel.scrollLeft
-          )
-        ) {
+        const distance = Math.abs(
+          getPanelScrollLeft(panel) - carousel.scrollLeft
+        );
+        if (distance < closestDistance) {
           closestIndex = index;
+          closestDistance = distance;
         }
       });
 
       return closestIndex;
     };
+    // Safari can snap a scripted scroll back, so pause snapping during movement.
     const restoreScrollSnap = () => {
       clearTimeout(scrollSnapTimer);
       carousel.classList.remove("is-programmatic-scrolling");
@@ -313,7 +336,9 @@ document.addEventListener("DOMContentLoaded", () => {
       previousButton.disabled = currentPanelIndex === 0;
       nextButton.disabled = currentPanelIndex === panels.length - 1;
       panels.forEach((panel, index) => {
+        // Disable interaction with every door except the selected one.
         panel.inert = index !== currentPanelIndex;
+        // Fade panels already passed.
         panel.classList.toggle("is-before-current", index < currentPanelIndex);
       });
       indicators.forEach((indicator, index) => {
@@ -332,6 +357,7 @@ document.addEventListener("DOMContentLoaded", () => {
       scheduleScrollSnapRestore();
     };
 
+    // Reopen the last door's panel when returning from a project detail page.
     carousel.scrollLeft = getPanelScrollLeft(panels[currentPanelIndex]);
     previousButton.addEventListener("click", () =>
       navigatePanel(currentPanelIndex - 1)
@@ -369,24 +395,27 @@ document.addEventListener("DOMContentLoaded", () => {
   const doorCards = Array.from(homePage.querySelectorAll(".door-card"));
   const previousButton = homePage.querySelector(".home-side-button-left");
   const nextButton = homePage.querySelector(".home-side-button-right");
+  // Center a panel in the home-page carousel.
   const getPanelScrollLeft = (panel) =>
     panel.offsetLeft + panel.offsetWidth / 2 - scrollStage.clientWidth / 2;
+  // Find the panel whose target position is closest to the current scroll.
   const getClosestPanelIndex = () => {
     let closestIndex = 0;
+    let closestDistance = Infinity;
 
     panels.forEach((panel, index) => {
-      if (
-        Math.abs(getPanelScrollLeft(panel) - scrollStage.scrollLeft) <
-        Math.abs(
-          getPanelScrollLeft(panels[closestIndex]) - scrollStage.scrollLeft
-        )
-      ) {
+      const distance = Math.abs(
+        getPanelScrollLeft(panel) - scrollStage.scrollLeft
+      );
+      if (distance < closestDistance) {
         closestIndex = index;
+        closestDistance = distance;
       }
     });
 
     return closestIndex;
   };
+  // Return links add ?door=... so the home carousel reopens the right door.
   const requestedDoor = new URLSearchParams(window.location.search).get("door");
   const requestedPanelIndex = panels.findIndex(
     (panel) =>
@@ -396,6 +425,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const foxFrameDuration = 400;
   const doorWalkSteps = 3;
   let currentPanelIndex = Math.max(requestedPanelIndex, 0);
+  // Start at the requested door and keep the ground aligned with it.
   scrollStage.scrollLeft = getPanelScrollLeft(panels[currentPanelIndex]);
   homePage.style.setProperty(
     "--ground-offset",
@@ -412,9 +442,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const activeDoor = panels[currentPanelIndex].querySelector(".door-card");
     const doorRect = activeDoor.getBoundingClientRect();
     const isAboutDoor = activeDoor.getAttribute("href") === "about.html";
+    // The About door uses a wider, clear opening in the foreground bushes.
     const doorRadius = isAboutDoor ? "350px" : "250px";
     const doorOpacity = isAboutDoor ? "0" : "0.18";
 
+    // These positions let the CSS mask leave a clear area around the fox and door.
     homePage.style.setProperty(
       "--bush-fox-x",
       `${foxRect.left + foxRect.width / 2}px`
@@ -439,6 +471,7 @@ document.addEventListener("DOMContentLoaded", () => {
     previousButton.disabled = currentPanelIndex === 0;
     nextButton.disabled = currentPanelIndex === panels.length - 1;
     panels.forEach((panel, index) => {
+      // Disable interaction with every door except the selected one.
       panel.inert = index !== currentPanelIndex;
     });
     updateBushFocus();
@@ -451,6 +484,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     const panel = panels[currentPanelIndex];
 
+    // Smooth scrolling lets the fox's walking animation follow the movement.
     scrollStage.scrollTo({
       left: getPanelScrollLeft(panel),
       behavior: "smooth",
@@ -463,6 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
   updateNavigation();
 
   doorCards.forEach((doorCard) => {
+    // Animate the fox only when the selected door is opened.
     doorCard.addEventListener("click", (event) => {
       if (
         event.defaultPrevented ||
@@ -476,6 +511,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (doorCard.closest(".panel") !== panels[currentPanelIndex]) {
+        // Ignore doors on panels that are not currently selected.
         event.preventDefault();
         return;
       }
